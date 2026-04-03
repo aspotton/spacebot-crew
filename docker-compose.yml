@@ -1,0 +1,34 @@
+services:
+  spacebot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spacebot-crew
+    restart: unless-stopped
+    privileged: true
+    security_opt:
+      - apparmor=unconfined
+      - seccomp=unconfined
+    ports:
+      - "19898:19898"
+      - "18789:18789"
+    volumes:
+      - /home/adam/.spacebot:/data
+      - ./skills:/app/skills:ro
+    environment:
+      - SPACEBOT_SKILLS_DIR=/app/skills
+      - SPACEBOT_DATA_DIR=/data
+      - SPACEBOT_CONFIG_PATH=/data/config.toml
+      - SPACEBOT_DEPLOYMENT=docker
+      - OPCODE_MODEL=opencode/big-pickle
+    command: ["spacebot", "start", "--foreground"]
+    networks:
+      - spacebot-network
+
+networks:
+  spacebot-network:
+    driver: bridge
+
+# volumes:
+#   spacebot_data:
+#   repo_data:
